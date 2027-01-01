@@ -9,6 +9,7 @@
   <meta name="description" content="STARTER — Allenatore personale di pallacanestro. Solo regole logiche, zero AI.">
   <title>STARTER — Allenatore Basket</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/video.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -29,22 +30,18 @@
   </div>
 
   <div class="container">
-    <!-- HOME -->
     <div id="screen-home" class="screen active">
       <div class="greeting" id="greeting">Ciao, Playmaker</div>
       <div class="sub" id="homeSub">Pronto a lavorare.</div>
-      
       <div class="card">
         <div class="card-title">Allenamento di oggi</div>
         <div id="todayWorkoutPreview">Nessun allenamento generato ancora.</div>
         <button class="btn btn-primary" style="margin-top:12px;" onclick="goTo('allenamento')">Vai all'allenamento</button>
       </div>
-      
       <div class="card">
         <div class="card-title">Ultima partita</div>
         <div id="lastMatch">Nessuna partita registrata.</div>
       </div>
-      
       <div class="card">
         <div class="card-title">Streak allenamenti</div>
         <div style="font-size:28px;font-weight:800;color:var(--orange);" id="streakNum">0 giorni</div>
@@ -52,27 +49,20 @@
       </div>
     </div>
 
-    <!-- ALLENAMENTO -->
     <div id="screen-allenamento" class="screen">
       <h2 style="margin-bottom:12px;">Allenamento</h2>
-      
       <div class="mode-toggle">
         <button class="mode-btn active" id="modePlay" onclick="setMode('play')">Modalità Play</button>
         <button class="mode-btn" id="modeAla" onclick="setMode('ala')">Modalità Ala</button>
       </div>
-      
       <div id="coachMsg" class="msg" style="display:none;"></div>
-      
       <button class="btn btn-primary" id="btnGenerate" onclick="generateWorkout()">Genera allenamento di oggi</button>
-      
       <div id="workoutArea" class="hidden" style="margin-top:16px;">
         <div class="card">
           <div class="card-title">Durata totale: 45 min</div>
           <div id="warmupBlock"></div>
         </div>
-        
         <div id="blocksContainer"></div>
-        
         <div class="card">
           <div class="card-title">Timer</div>
           <div class="timer-display" id="timerDisplay">00:00</div>
@@ -82,9 +72,7 @@
             <button class="btn btn-secondary btn-sm" onclick="resetTimer()">Reset</button>
           </div>
         </div>
-        
         <button class="btn btn-primary" onclick="showResultsForm()">Ho finito — inserisci risultati</button>
-        
         <div id="resultsForm" class="card hidden" style="margin-top:14px;">
           <div class="card-title">Risultati allenamento</div>
           <div id="resultsInputs"></div>
@@ -93,69 +81,161 @@
       </div>
     </div>
 
-    <!-- PARTITA -->
     <div id="screen-partita" class="screen">
       <h2 style="margin-bottom:12px;">Registra partita</h2>
-      
       <div class="card">
         <label>Squadra</label>
         <select id="matchTeam">
           <option value="allenamento">Squadra allenamento (Playmaker)</option>
           <option value="ufficiale">Squadra ufficiale (Ala)</option>
         </select>
-        
         <label>Minuti giocati</label>
         <input type="number" id="matchMin" min="0" max="40" value="18">
-        
         <label>Punti</label>
         <input type="number" id="matchPts" min="0" value="8">
-        
         <label>Assist</label>
         <input type="number" id="matchAst" min="0" value="4">
-        
         <label>Palle perse</label>
         <input type="number" id="matchTo" min="0" value="2">
-        
         <label>Tiri aperti segnati</label>
         <input type="number" id="matchOpenMade" min="0" value="3">
-        
         <label>Tiri aperti tentati</label>
         <input type="number" id="matchOpenAtt" min="0" value="6">
-        
         <label>Falli</label>
         <input type="number" id="matchFouls" min="0" value="1">
-        
         <button class="btn btn-primary" style="margin-top:16px;" onclick="saveMatch()">Salva partita</button>
       </div>
-      
       <div class="card">
         <div class="card-title">Storico partite</div>
         <div id="matchHistory"></div>
       </div>
     </div>
 
-    <!-- PROGRESSI -->
     <div id="screen-progressi" class="screen">
       <h2 style="margin-bottom:12px;">Progressi</h2>
-      
       <div class="stat-grid" id="statsGrid"></div>
-      
       <div class="card" style="margin-top:14px;">
         <div class="card-title">Andamento punti (ultime 8)</div>
         <div class="chart-bars" id="chartBars"></div>
         <div class="chart-labels" id="chartLabels"></div>
       </div>
-      
       <div class="card">
         <div class="card-title">Cosa manca per diventare titolare</div>
         <div id="titolareAdvice"></div>
       </div>
     </div>
 
-    <!-- PROFILO -->
+    <div id="screen-video" class="screen">
+      <h2 style="margin-bottom:12px;">Video</h2>
+      <div class="card" id="videoListCard">
+        <div class="card-title">I tuoi video</div>
+        <div id="videoList"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="showUploadForm()">+ Carica video</button>
+      </div>
+      <div id="uploadForm" class="card hidden">
+        <div class="card-title">Nuovo video</div>
+        <label>File video</label>
+        <input type="file" id="videoFile" accept="video/*" capture="environment">
+        <label>Titolo</label>
+        <input type="text" id="videoTitle" placeholder="es. Tiro angolo destra">
+        <label>Data</label>
+        <input type="date" id="videoDate">
+        <label>Squadra</label>
+        <select id="videoTeam">
+          <option value="allenamento">Allenamento (Play)</option>
+          <option value="ufficiale">Ufficiale (Ala)</option>
+        </select>
+        <label>Categoria</label>
+        <select id="videoCategory">
+          <option value="tiro">Tiro</option>
+          <option value="pickandroll">Pick and Roll</option>
+          <option value="difesa">Difesa</option>
+          <option value="passaggio">Passaggio</option>
+          <option value="partita">Partita intera</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="hideUploadForm()">Annulla</button>
+          <button class="btn btn-primary" onclick="uploadVideo()">Salva</button>
+        </div>
+      </div>
+      <div id="playerPanel" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;" id="playerTitle">Player</div>
+            <button class="btn btn-secondary btn-sm" onclick="closePlayer()">Chiudi</button>
+          </div>
+          <div class="player-wrap">
+            <video id="mainVideo" playsinline webkit-playsinline></video>
+            <canvas id="drawCanvas" class="player-canvas"></canvas>
+          </div>
+          <div class="player-controls">
+            <button class="rate-btn" data-rate="0.25" onclick="setRate(0.25)">0.25x</button>
+            <button class="rate-btn" data-rate="0.5" onclick="setRate(0.5)">0.5x</button>
+            <button class="rate-btn active" data-rate="1" onclick="setRate(1)">1x</button>
+            <button class="frame-btn" onclick="stepFrame(-1)">⟵ frame</button>
+            <button class="frame-btn" onclick="stepFrame(1)">frame ⟶</button>
+          </div>
+          <div class="draw-toolbar">
+            <button class="tool-btn" data-tool="line" onclick="setTool('line')">Linea</button>
+            <button class="tool-btn" data-tool="circle" onclick="setTool('circle')">Cerchio</button>
+            <button class="tool-btn" data-tool="arrow" onclick="setTool('arrow')">Freccia</button>
+            <button class="tool-btn" onclick="toggleDraw()">Disegna ON/OFF</button>
+            <button class="tool-btn" onclick="clearCanvas()">Pulisci</button>
+          </div>
+          <button class="btn btn-primary" onclick="markMoment()">Segna momento</button>
+          <button class="btn btn-secondary" style="margin-top:8px;" onclick="showChecklist()">Analisi manuale guidata</button>
+          <button class="btn btn-secondary ai-soon" style="margin-top:8px;" disabled>Analisi automatica</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Segnalibri</div>
+          <div class="bookmark-list" id="bookmarkList"></div>
+        </div>
+        <div id="checklistPanel" class="card hidden">
+          <div class="card-title">Checklist analisi</div>
+          <div id="checklistItems"></div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="saveChecklist()">Salva analisi</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Collega azioni alla partita</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Conta tiri/assist/TO dai segnalibri.</p>
+          <button class="btn btn-secondary" onclick="syncBookmarksToMatch()">Sincronizza con ultima partita</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Confronto side-by-side</div>
+          <label>Secondo video</label>
+          <select id="compareSelect"></select>
+          <button class="btn btn-secondary" style="margin-top:10px;" onclick="startCompare()">Apri confronto</button>
+        </div>
+      </div>
+      <div id="comparePanel" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">Confronto</div>
+            <button class="btn btn-secondary btn-sm" onclick="closeCompare()">Chiudi</button>
+          </div>
+          <div class="compare-grid">
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px;" id="cmpLabelA">A</div>
+              <div class="player-wrap"><video id="cmpVideoA" playsinline></video></div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px;" id="cmpLabelB">B</div>
+              <div class="player-wrap"><video id="cmpVideoB" playsinline></video></div>
+            </div>
+          </div>
+          <div class="player-controls" style="margin-top:10px;">
+            <button class="rate-btn" onclick="setCompareRate(0.25)">0.25x</button>
+            <button class="rate-btn" onclick="setCompareRate(0.5)">0.5x</button>
+            <button class="rate-btn active" onclick="setCompareRate(1)">1x</button>
+            <button class="frame-btn" onclick="stepCompare(-1)">⟵</button>
+            <button class="frame-btn" onclick="stepCompare(1)">⟶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="screen-profilo" class="screen">
       <h2 style="margin-bottom:12px;">Profilo giocatore</h2>
-      
       <div class="card">
         <label>Ruolo vero</label>
         <select id="profRuoloVero">
@@ -165,7 +245,6 @@
           <option value="Ala grande (4)">Ala grande (4)</option>
           <option value="Centro (5)">Centro (5)</option>
         </select>
-        
         <label>Ruolo in squadra ufficiale</label>
         <select id="profRuoloUff">
           <option value="Playmaker (1)">Playmaker (1)</option>
@@ -174,48 +253,33 @@
           <option value="Ala grande (4)">Ala grande (4)</option>
           <option value="Centro (5)">Centro (5)</option>
         </select>
-        
         <label>Altezza (m)</label>
         <input type="text" id="profAltezza" value="1.70">
-        
         <label>Stile di gioco</label>
         <textarea id="profStile" rows="3"></textarea>
-        
         <label>Situazione / Obiettivo</label>
         <textarea id="profObiettivo" rows="2"></textarea>
-        
         <button class="btn btn-primary" style="margin-top:16px;" onclick="saveProfile()">Salva profilo</button>
       </div>
-      
       <div class="card">
         <div class="card-title">Dati app</div>
         <button class="btn btn-secondary" onclick="resetAllData()">Reset completo dati</button>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;">Cancella partite, allenamenti e progresso. Il profilo resta.</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px;">Cancella partite e allenamenti. Il profilo resta.</p>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="nav">
-    <button class="nav-btn active" data-screen="home" onclick="goTo('home')">
-      <span class="icon">🏠</span>Home
-    </button>
-    <button class="nav-btn" data-screen="allenamento" onclick="goTo('allenamento')">
-      <span class="icon">🏀</span>Allena
-    </button>
-    <button class="nav-btn" data-screen="partita" onclick="goTo('partita')">
-      <span class="icon">📋</span>Partita
-    </button>
-    <button class="nav-btn" data-screen="progressi" onclick="goTo('progressi')">
-      <span class="icon">📈</span>Progressi
-    </button>
-    <button class="nav-btn" data-screen="profilo" onclick="goTo('profilo')">
-      <span class="icon">👤</span>Profilo
-    </button>
+    <button class="nav-btn active" data-screen="home" onclick="goTo('home')"><span class="icon">🏠</span>Home</button>
+    <button class="nav-btn" data-screen="allenamento" onclick="goTo('allenamento')"><span class="icon">🏀</span>Allena</button>
+    <button class="nav-btn" data-screen="partita" onclick="goTo('partita')"><span class="icon">📋</span>Partita</button>
+    <button class="nav-btn" data-screen="progressi" onclick="goTo('progressi')"><span class="icon">📈</span>Progressi</button>
+    <button class="nav-btn" data-screen="video" onclick="goTo('video')"><span class="icon">🎬</span>Video</button>
+    <button class="nav-btn" data-screen="profilo" onclick="goTo('profilo')"><span class="icon">👤</span>Profilo</button>
   </nav>
 
-  <!-- Scripts in ordine di dipendenza -->
   <script src="js/storage.js"></script>
+  <script src="js/video.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/workout.js"></script>
   <script src="js/ui.js"></script>
